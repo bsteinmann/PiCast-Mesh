@@ -54,3 +54,24 @@ def test_mpv_command_contains_socket_and_hwdec() -> None:
     assert command[0] == "mpv"
     assert "--hwdec=v4l2m2m-copy" in command
     assert "--input-ipc-server=/run/picast/mpv.sock" in command
+    assert "--vo=gpu" in command
+    assert "--gpu-context=drm" in command
+    assert "--prefetch-playlist=yes" in command
+
+
+def test_mpv_command_overrides() -> None:
+    command = mpv_command(
+        PROFILES[PiModel.PI3],
+        Path("/tmp/s"),
+        vo="drm",
+        hwdec="no",
+        scripts=(Path("/x/ticker.lua"),),
+        log_file=Path("/tmp/mpv.log"),
+        extra=("clip.mkv",),
+    )
+    assert "--vo=drm" in command
+    assert not any(arg.startswith("--gpu-context") for arg in command)
+    assert "--hwdec=no" in command
+    assert "--script=/x/ticker.lua" in command
+    assert "--log-file=/tmp/mpv.log" in command
+    assert command[-1] == "clip.mkv"

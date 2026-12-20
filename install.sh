@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PiCast Mesh installer for Raspberry Pi OS Lite (Bookworm, 64-bit).
 #
-#   curl -sSL https://raw.githubusercontent.com/bsteinmann/picast-mesh/main/install.sh | sudo bash
+#   curl -sSL https://raw.githubusercontent.com/bsteinmann/PiCast-Mesh/main/install.sh | sudo bash
 #
 # Environment:
 #   PICAST_REF   git tag or branch to install (default: main)
@@ -11,7 +11,7 @@
 
 set -euo pipefail
 
-REPO="https://github.com/bsteinmann/picast-mesh"
+REPO="https://github.com/bsteinmann/PiCast-Mesh"
 REF="${PICAST_REF:-main}"
 PREFIX="/opt/picast"
 SERVICE_USER="picast"

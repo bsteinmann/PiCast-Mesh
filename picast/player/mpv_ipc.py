@@ -51,24 +51,41 @@ class MpvIpc:
             with contextlib.suppress(OSError):
                 await self._writer.wait_closed()
 
+    @property
+    def connected(self) -> bool:
+        return self._task is not None and not self._task.done()
+
     async def command(self, *args: Any, timeout: float = 5.0) -> Any:
         """Run an mpv command and return its ``data``; raises MpvError on failure."""
+        return await self._send(list(args), str(args[0]), timeout)
+
+    async def command_named(self, name: str, timeout: float = 5.0, **params: Any) -> Any:
+        """Run a command with named arguments (``{"name": ..., ...}``), e.g. ``osd-overlay``."""
+        return await self._send({"name": name, **params}, name, timeout)
+
+    async def observe_property(self, observer_id: int, name: str) -> None:
+        """Ask mpv to send ``property-change`` events for ``name``."""
+        await self.command("observe_property", observer_id, name)
+
+    async def _send(self, command: list[Any] | dict[str, Any], label: str, timeout: float) -> Any:
         if self._writer is None:
             raise MpvError("not connected")
         request_id = next(self._ids)
         future: asyncio.Future[dict[str, Any]] = asyncio.get_running_loop().create_future()
         self._pending[request_id] = future
         try:
-            payload = {"command": list(args), "request_id": request_id}
+            payload = {"command": command, "request_id": request_id}
             self._writer.write(json.dumps(payload).encode() + b"\n")
             await self._writer.drain()
             reply = await asyncio.wait_for(future, timeout)
         except TimeoutError as exc:
-            raise MpvError(f"mpv did not answer {args[0]!r} within {timeout} s") from exc
+            raise MpvError(f"mpv did not answer {label!r} within {timeout} s") from exc
+        except (ConnectionError, BrokenPipeError) as exc:
+            raise MpvError("connection to mpv lost") from exc
         finally:
             self._pending.pop(request_id, None)
         if reply.get("error") != "success":
-            raise MpvError(f"{args[0]}: {reply.get('error')}")
+            raise MpvError(f"{label}: {reply.get('error')}")
         return reply.get("data")
 
     async def loadfile(self, path: str | Path, mode: str = "replace") -> None:

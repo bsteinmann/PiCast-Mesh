@@ -4,8 +4,8 @@ Digital Signage für Raspberry Pi ohne zentralen Server. Jeder Player ist vollst
 eigene Web-Oberfläche und gleicht sich mit den anderen Playern im Mesh ab. Jede Oberfläche
 verwaltet das ganze Mesh, es fühlt sich an wie Server und Clients.
 
-> **Status: Gerüst (Pre-Alpha).** Es gibt noch keine lauffähige Wiedergabe. Die Reihenfolge der
-> Arbeit steht in den Meilensteinen M1 bis M6 der Spezifikation.
+> **Status: Meilenstein M1 (Pre-Alpha).** Wiedergabe-Prototyp mit Logo, Uhr und Laufschrift,
+> noch ohne Web-UI und Mesh. Test auf echter Hardware: [docs/M1-TEST.md](docs/M1-TEST.md).
 
 ## Ziele für v1.0
 
@@ -33,6 +33,13 @@ mpv-scripts/      Lua-Skripte für mpv (Laufschrift)
 web/              Web-UI (kommt in M2)
 system/           systemd-Unit, sudoers
 docs/             Architekturentscheidungen
+```
+
+## Ausprobieren (M1)
+
+```bash
+picastd diag             # beste mpv-Einstellungen auf diesem Pi messen
+picastd demo ~/media --logo logo.png --clock --ticker "Hallo"
 ```
 
 ## Entwicklung

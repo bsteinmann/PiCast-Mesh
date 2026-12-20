@@ -84,15 +84,26 @@ PROFILES: dict[PiModel, HardwareProfile] = {
 }
 
 COMMON_MPV_ARGS = (
-    "--vo=gpu",
-    "--gpu-context=drm",
+    "--no-config",
     "--fs",
     "--idle=yes",
     "--force-window=yes",
     "--no-osc",
+    "--osd-level=0",
     "--no-input-default-bindings",
+    "--input-terminal=no",
     "--cursor-autohide=always",
+    "--background=color",
+    "--background-color=#000000",
+    # Gapless switching: images stay until picastd moves on, videos hold their last
+    # frame, and the next playlist entry is opened while the current one still plays.
+    "--image-display-duration=inf",
+    "--keep-open=yes",
+    "--prefetch-playlist=yes",
+    "--loop-file=no",
 )
+
+DEFAULT_VO = "gpu"  # TODO(M1): pi3 may need "drm" if GLES2 is too slow; picastd diag tells
 
 
 def detect_model(model_string: str) -> PiModel:
@@ -116,11 +127,23 @@ def detect_profile(model_file: Path = DEVICE_TREE_MODEL) -> HardwareProfile:
     return PROFILES[model]
 
 
-def mpv_command(profile: HardwareProfile, socket_path: Path) -> list[str]:
+def mpv_command(
+    profile: HardwareProfile,
+    socket_path: Path,
+    *,
+    vo: str = DEFAULT_VO,
+    hwdec: str | None = None,
+    scripts: tuple[Path, ...] = (),
+    log_file: Path | None = None,
+    extra: tuple[str, ...] = (),
+) -> list[str]:
     """Command line that starts the long-running mpv process for this hardware."""
-    return [
-        "mpv",
-        *COMMON_MPV_ARGS,
-        f"--hwdec={profile.hwdec}",
-        f"--input-ipc-server={socket_path}",
-    ]
+    command = ["mpv", *COMMON_MPV_ARGS, f"--vo={vo}"]
+    if vo == "gpu":
+        command.append("--gpu-context=drm")
+    command += [f"--hwdec={hwdec or profile.hwdec}", f"--input-ipc-server={socket_path}"]
+    command += [f"--script={script}" for script in scripts]
+    if log_file is not None:
+        command.append(f"--log-file={log_file}")
+    command += extra
+    return command

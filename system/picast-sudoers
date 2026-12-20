@@ -1,0 +1,4 @@
+# Installed to /etc/sudoers.d/picast (mode 0440). Narrow rights for the picast service user.
+# Network changes go through NetworkManager/polkit, not sudo.
+picast ALL=(root) NOPASSWD: /usr/sbin/reboot, /usr/sbin/poweroff
+picast ALL=(root) NOPASSWD: /usr/bin/systemctl restart picastd.service

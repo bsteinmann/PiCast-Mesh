@@ -1,0 +1,24 @@
+[Unit]
+Description=PiCast Mesh player daemon
+After=network-online.target avahi-daemon.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=picast
+Group=picast
+SupplementaryGroups=video render audio
+StateDirectory=picast
+RuntimeDirectory=picast
+Environment=PICAST_DATA_DIR=/var/lib/picast
+Environment=PICAST_RUNTIME_DIR=/run/picast
+ExecStart=/opt/picast/venv/bin/picastd
+Restart=always
+RestartSec=2
+# Ports 80/443 for the web UI without running as root (HTTPS follows in M2).
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+# TODO(M1): check whether mpv gets DRM master as a non-root service (may need a TTY or seat).
+# TODO(M2): switch to Type=notify and set WatchdogSec once the daemon sends sd_notify.
+
+[Install]
+WantedBy=multi-user.target

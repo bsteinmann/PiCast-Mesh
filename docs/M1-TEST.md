@@ -21,9 +21,6 @@ python3 -m venv .venv
 pip install -e .
 ```
 
-Ist das Repo privat, fragt `git clone` nach Benutzername und Passwort. Als Passwort dient ein
-Personal Access Token von GitHub (Settings → Developer settings → Tokens), nicht das Kontopasswort.
-
 `pip install` kann auf dem Pi 3 einige Minuten dauern.
 
 ## 2. Diagnose: beste mpv-Einstellungen messen
